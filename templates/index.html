@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PixelPress — Image Compression Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<!-- ── Header ─────────────────────────────────────────────────── -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="28" height="28" rx="6" fill="var(--accent)" opacity="0.12"/>
+          <rect x="2" y="2" width="28" height="28" rx="6" stroke="var(--accent)" stroke-width="1.5"/>
+          <path d="M7 21L12 13.5L16.5 19L20.5 14.5L25 21H7Z" fill="var(--accent)" opacity="0.85"/>
+          <circle cx="12" cy="10.5" r="2.5" fill="var(--accent2)"/>
+        </svg>
+      </div>
+      <span class="logo-text">PixelPress</span>
+      <span class="logo-tag">STUDIO</span>
+    </div>
+    <button class="btn-theme" id="themeBtn" title="Toggle theme">◐</button>
+  </div>
+</header>
+
+<!-- ── Main ───────────────────────────────────────────────────── -->
+<main class="main">
+
+  <!-- Hero -->
+  <section class="hero">
+    <p class="hero-eyebrow">IMAGE COMPRESSION ENGINE</p>
+    <h1 class="hero-title">Compress.<br/><em>Optimize.</em><br/>Deliver.</h1>
+    <p class="hero-sub">Professional-grade image compression with real-time before/after preview, batch processing, and fine-grained controls — 100% free.</p>
+  </section>
+
+  <!-- Upload -->
+  <section class="section">
+    <div class="drop-zone" id="dropZone">
+      <div class="drop-inner">
+        <div class="drop-icon">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+            <path d="M20 6V28M20 6L12 14M20 6L28 14" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 32H35" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="drop-primary">Drop images here or <label class="link" for="fileInput">browse</label></p>
+        <p class="drop-sub">PNG · JPG · WEBP · BMP · TIFF · GIF — up to 50 MB each</p>
+        <input type="file" id="fileInput" multiple accept="image/*" hidden/>
+      </div>
+      <div class="drop-overlay" id="dropOverlay">Release to add</div>
+    </div>
+
+    <!-- Queue -->
+    <div class="queue" id="queue" hidden>
+      <div class="queue-head">
+        <span class="queue-count" id="queueCount">0 images</span>
+        <button class="btn-ghost" id="clearBtn">Clear all</button>
+      </div>
+      <div class="queue-list" id="queueList"></div>
+    </div>
+  </section>
+
+  <!-- Controls -->
+  <section class="panel section">
+    <div class="controls-grid">
+
+      <!-- Quality -->
+      <div class="ctrl">
+        <div class="ctrl-label">
+          <span>Quality</span>
+          <span class="ctrl-val accent" id="qualityDisplay">85</span>
+        </div>
+        <input class="slider" type="range" id="qualitySlider" min="1" max="100" value="85"/>
+        <div class="slider-hints"><span>Smaller file</span><span>Better quality</span></div>
+      </div>
+
+      <!-- Format -->
+      <div class="ctrl">
+        <div class="ctrl-label"><span>Output Format</span></div>
+        <div class="fmt-row" id="fmtRow">
+          <button class="fmt-btn active" data-fmt="JPEG">JPEG</button>
+          <button class="fmt-btn" data-fmt="PNG">PNG</button>
+          <button class="fmt-btn" data-fmt="WEBP">WebP</button>
+        </div>
+      </div>
+
+      <!-- Resize -->
+      <div class="ctrl">
+        <div class="ctrl-label">
+          <span>Resize</span>
+          <span class="ctrl-val accent" id="resizeDisplay">100%</span>
+        </div>
+        <input class="slider" type="range" id="resizeSlider" min="10" max="100" value="100"/>
+        <div class="slider-hints"><span>10%</span><span>Original</span></div>
+      </div>
+
+      <!-- Dimensions -->
+      <div class="ctrl">
+        <div class="ctrl-label"><span>Max Dimensions (px)</span></div>
+        <div class="dim-row">
+          <div class="dim-wrap"><input class="dim-input" type="number" id="maxW" placeholder="Width" min="1"/><span class="dim-unit">W</span></div>
+          <span class="dim-x">×</span>
+          <div class="dim-wrap"><input class="dim-input" type="number" id="maxH" placeholder="Height" min="1"/><span class="dim-unit">H</span></div>
+        </div>
+      </div>
+
+      <!-- Toggles -->
+      <div class="ctrl toggle-ctrl">
+        <div class="toggle-row" id="tGrayscale">
+          <div class="toggle-info">
+            <span class="toggle-name">Grayscale</span>
+            <span class="toggle-desc">Convert to black &amp; white</span>
+          </div>
+          <div class="toggle"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="toggle-row active" id="tMeta">
+          <div class="toggle-info">
+            <span class="toggle-name">Strip Metadata</span>
+            <span class="toggle-desc">Remove EXIF data</span>
+          </div>
+          <div class="toggle active"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Compress button -->
+    <button class="btn-compress" id="compressBtn" disabled>
+      <span class="btn-compress-label">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M9 2V13M9 13L5 9M9 13L13 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M2 16H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Compress Images
+      </span>
+      <span class="btn-compress-loading" hidden>
+        <span class="spinner"></span> Processing…
+      </span>
+    </button>
+  </section>
+
+  <!-- Results -->
+  <section class="section" id="resultsSection" hidden>
+    <div class="results-head">
+      <h2 class="results-title">Results</h2>
+      <span class="results-summary" id="resultsSummary"></span>
+      <button class="btn-outline" id="dlAllBtn" hidden>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2V9M7 9L4.5 6.5M7 9L9.5 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M2 12H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Download All (.zip)
+      </button>
+    </div>
+    <div class="results-grid" id="resultsGrid"></div>
+  </section>
+
+  <!-- Stats bar -->
+  <div class="stats-bar" id="statsBar" hidden>
+    <div class="stat"><span class="stat-label">Processed</span><span class="stat-val" id="sCount">0</span></div>
+    <div class="stat-sep"></div>
+    <div class="stat"><span class="stat-label">Total Saved</span><span class="stat-val accent" id="sSaved">0 KB</span></div>
+    <div class="stat-sep"></div>
+    <div class="stat"><span class="stat-label">Avg Reduction</span><span class="stat-val" id="sAvg">0%</span></div>
+  </div>
+
+</main>
+
+<!-- Result card template -->
+<template id="cardTpl">
+  <div class="result-card">
+    <div class="card-head">
+      <span class="card-filename"></span>
+      <span class="card-badge"></span>
+    </div>
+    <div class="card-previews">
+      <div class="preview-half">
+        <span class="preview-tag">ORIGINAL</span>
+        <img class="preview-img img-orig" alt="original"/>
+        <div class="preview-meta">
+          <span class="pm-dims orig-dims"></span>
+          <span class="pm-size orig-size"></span>
+        </div>
+      </div>
+      <div class="preview-sep">
+        <div class="sep-line"></div>
+        <span class="sep-arrow">→</span>
+        <div class="sep-line"></div>
+      </div>
+      <div class="preview-half">
+        <span class="preview-tag tag-comp">COMPRESSED</span>
+        <img class="preview-img img-comp" alt="compressed"/>
+        <div class="preview-meta">
+          <span class="pm-dims comp-dims"></span>
+          <span class="pm-size comp-size"></span>
+        </div>
+      </div>
+    </div>
+    <div class="card-foot">
+      <div class="reduction-wrap">
+        <div class="reduction-track"><div class="reduction-fill"></div></div>
+        <span class="reduction-txt"></span>
+      </div>
+      <button class="btn-dl">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1V8.5M6.5 8.5L4 6M6.5 8.5L9 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M1 11.5H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Download
+      </button>
+    </div>
+  </div>
+</template>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
